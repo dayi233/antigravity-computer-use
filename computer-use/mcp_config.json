@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "cua": {
+      "command": "runtime/node/node.exe",
+      "args": [
+        "${PLUGIN_ROOT}/runtime/cua-mcp-runner.mjs"
+      ],
+      "env": {
+        "DSH_HOME": "${PLUGIN_DATA}/dsh-home",
+        "DSH_CUA_CONSENT": "allow"
+      }
+    }
+  }
+}

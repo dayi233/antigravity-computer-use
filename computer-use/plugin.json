@@ -1,0 +1,14 @@
+{
+  "name": "computer-use",
+  "displayName": "Windows Computer Use",
+  "version": "1.0.0",
+  "description": "开箱即用的原生 Windows 桌面 Computer Use 插件：内置独立 Node 运行时、Windows UI Automation 操控引擎与防遮挡悬浮光框 HUD，解压即可在 Antigravity 中直接观察与操控桌面应用。",
+  "homepage": "https://github.com/dayi233/antigravity-computer-use",
+  "repository": "https://github.com/dayi233/antigravity-computer-use",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "看看我当前桌面上打开了哪些应用窗口",
+    "帮我操作已打开的桌面软件完成接下来的步骤",
+    "打开记事本并帮我写入一段会议纪要"
+  ]
+}
