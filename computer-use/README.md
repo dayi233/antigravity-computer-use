@@ -1,12 +1,13 @@
-# Antigravity Windows Computer Use 插件包
+# Antigravity Windows Computer Use 插件包 (v2.0.0)
 
 开箱即用的原生 Windows 桌面 Computer Use 插件包，专为 **Antigravity (Windows x64)** 打造。
 
 ## 包含内容
 
-- **独立 MCP 服务 (`computer-use_cua`)**：内置精简 Node.js 24 运行时与预编译的 Windows UI Automation 引擎（`dsh-cua-windows.exe`），无需安装 Node.js、Python 或 .NET SDK。
-- **自动悬浮光框 HUD (`hooks/cua-hud.exe`)**：原生 Windows 轻量程序（基于系统自带 .NET Framework 4.8），在操作桌面时自动显示全屏四边脉冲蓝光边框与顶部状态胶囊，且对截图完全隐形（`WDA_EXCLUDEFROMCAPTURE`）。
-- **技能与常驻规范 (`skills/computer-use/SKILL.md` & `rules/AGENTS.md`)**：启用插件后 Antigravity 会自动感知自身具备桌面操控能力，并在需要操作桌面应用时主动调用。
+- **独立 MCP 服务 (`computer-use_cua`)**：内置精简 Node.js 24 运行时、预编译 Windows UI Automation 引擎（`dsh-cua-windows.exe`）与 `cua-kit.mjs` 结构化工具库；默认开启 `maxElements=4000, maxDepth=35` 并解锁 UWP/WPF/WinUI 的受控 `useSystemInput` 降级。
+- **多屏防遮挡 HUD v2 (`hooks/cua-hud.exe` + `cua-hud-overlay.exe`)**：基于系统自带 .NET Framework 4.8，区分「只读观察（青绿）」与「交互操控（蓝光脉冲）」，支持多显示器、可点击 **「■ 停止」** 急停按钮与 **`Pause` / `Ctrl+Alt+Shift+Esc`** 全局急停热键，对截图完全隐形（`WDA_EXCLUDEFROMCAPTURE`）。
+- **零依赖桌面补强工具 (`hooks/cua-utils.exe`)**：提供无损剪贴板备份/还原、四边坐标标尺网格叠加、全屏弹窗截屏与 Win32 窗口枚举。
+- **技能与常驻规范 (`skills/computer-use/SKILL.md` & `rules/AGENTS.md`)**：内嵌精确 API 速查表与实战配方，减少冷启动开销，启用插件后自动生效。
 
 ## 安装方式（二选一）
 

@@ -2,18 +2,18 @@
 
 [中文](README.md) | English
 
-A zero-dependency, extract-and-use **native Windows desktop Computer Use plugin for Antigravity**.
+A zero-dependency, extract-and-use **native Windows desktop Computer Use plugin for Antigravity (v2.0.0)**.
 
-Built on top of [DeepSeek Harness `cua-mcp`](https://github.com/deepseek-ai/deepseek-harness), this repository packages a complete Antigravity plugin (standalone MCP server + native click-through HUD overlay + skill + always-on proactive rules) so any Windows 10/11 (x64) machine can inspect and automate native Windows GUI applications without installing Node.js, Python, or the .NET SDK.
+Built on top of [DeepSeek Harness `cua-mcp`](https://github.com/deepseek-ai/deepseek-harness), this repository packages a complete Antigravity plugin (standalone MCP server + `cua-kit.mjs` structured UIA toolkit + native C# `cua-utils.exe` companion CLI + multi-monitor HUD overlay with physical emergency stop + skill & rules) so any Windows 10/11 (x64) machine can reliably inspect and automate native Windows GUI applications without installing Node.js, Python, or the .NET SDK.
 
 ---
 
-## Highlights
+## What's New in v2.0.0
 
-- **Zero-dependency portable release**: The prebuilt Release ZIP bundles a portable Node.js 24 runtime, the signed Windows UI Automation helper (`dsh-cua-windows.exe`), and a tiny native .NET Framework 4.8 HUD (`~24 KB`).
-- **Fully relocatable Antigravity plugin**: Uses relative command paths and `${PLUGIN_ROOT}` / `${PLUGIN_DATA}` expansion. Toggle or remove the entire bundle cleanly from Antigravity's **Customizations / Plugins** UI.
-- **Unobtrusive live visual HUD**: Automatically displays a pulsing 4-edge screen glow border and a top-center status pill during desktop actions via `hooks.json`, hidden from screenshots via `WDA_EXCLUDEFROMCAPTURE`.
-- **Proactive skill & safety guardrails**: Bundled `SKILL.md` and `rules/AGENTS.md` teach Antigravity when to use desktop automation proactively while pausing for logins, CAPTCHAs, UAC prompts, and payments.
+- **Modern Windows (UWP / WPF / WinUI) fallback unlocked**: Automatically seeds `blockSystemInput: false` (`useSystemInput: true` via `SendInput` when needed while keeping background UIA / `PostMessage` default) and raises default UIA limits to `maxElements=4000, maxDepth=35`.
+- **Bundled `cua-kit.mjs` toolkit (27 exports)**: Auto-seeded into `DSH_CUA_WORKSPACE` on startup with lossless JSON-string-aware UIA parsing, cross-realm RegExp filtering, concurrent desktop discovery, `launchAndBind` (Store/UWP/`ApplicationFrameHost` friendly), single-snapshot `actSequence`, background `invokeMenuItem`, readback-verified `smartSetText` (prevents silent `PostMessage` false positives), HiDPI coordinate mapping, and a built-in sensitive-window safety guard.
+- **Zero-dependency native `hooks/cua-utils.exe` (.NET Framework 4.8)**: Lossless clipboard backup/restore around `paste()`, 4-edge pixel coordinate grid overlay for HiDPI screenshots, full-screen capture for popups/tray/file dialogs, and Win32 window enumeration.
+- **Multi-monitor HUD v2 + physical emergency stop**: Covers every connected display, distinguishes calm teal **Observe** mode from pulsing blue **Control** mode, adds a clickable non-activating **Stop** pill plus global hotkeys (`Pause` or `Ctrl+Alt+Shift+Esc`), extends inter-step buffer to 10s to eliminate flicker, and stays hidden from screenshots via `WDA_EXCLUDEFROMCAPTURE`.
 
 ---
 
@@ -37,12 +37,12 @@ cd antigravity-computer-use
 powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
 ```
 
-This compiles both native HUD executables, installs and prunes the minimal `cua-mcp` runtime closure, runs end-to-end MCP JSON-RPC verification, and produces `dist/antigravity-computer-use-win-x64.zip` + `dist/SHA256SUMS.txt`.
+This compiles all three native executables (`cua-hud.exe`, `cua-hud-overlay.exe`, `cua-utils.exe`), installs and prunes the minimal `cua-mcp` runtime closure, runs end-to-end HUD + `cua-utils` + `cua-kit` + MCP JSON-RPC verification, and produces `dist/antigravity-computer-use-win-x64.zip` + `dist/SHA256SUMS.txt`.
 
 ---
 
 ## Security & License
 
-- See [SECURITY.md](SECURITY.md) for safety boundaries and privacy notes.
+- See [SECURITY.md](SECURITY.md) for safety boundaries, emergency stop details, and privacy notes.
 - See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled open-source notices.
 - Licensed under the [MIT License](LICENSE).

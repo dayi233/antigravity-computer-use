@@ -1,8 +1,8 @@
 {
   "name": "computer-use",
   "displayName": "Windows Computer Use",
-  "version": "1.0.0",
-  "description": "开箱即用的原生 Windows 桌面 Computer Use 插件：内置独立 Node 运行时、Windows UI Automation 操控引擎与防遮挡悬浮光框 HUD，解压即可在 Antigravity 中直接观察与操控桌面应用。",
+  "version": "2.0.0",
+  "description": "开箱即用、零依赖的原生 Windows 桌面 Computer Use 插件 v2：内置便携 Node 运行时、Windows UI Automation 操控引擎（支持 UWP/WPF/WinUI 的受控 SendInput 降级）、cua-kit.mjs 结构化工具库、原生 cua-utils.exe（无损剪贴板/坐标网格截图/弹窗探测）以及带物理急停与观察/操控双态的多屏悬浮光框 HUD。",
   "homepage": "https://github.com/dayi233/antigravity-computer-use",
   "repository": "https://github.com/dayi233/antigravity-computer-use",
   "logo": "assets/logo.svg",

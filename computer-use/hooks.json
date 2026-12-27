@@ -2,7 +2,7 @@
   "cua-desktop-hud": {
     "PreToolUse": [
       {
-        "matcher": ".*mcp.*|.*cua.*",
+        "matcher": "call_mcp_tool|.*cua.*",
         "hooks": [
           {
             "type": "command",
@@ -14,7 +14,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": ".*mcp.*|.*cua.*",
+        "matcher": "call_mcp_tool|.*cua.*",
         "hooks": [
           {
             "type": "command",

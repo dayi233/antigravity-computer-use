@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 /**
- * Standalone portable launcher for the DeepSeek Harness `cua-mcp` profile.
+ * Standalone portable launcher for the DeepSeek Harness `cua-mcp` profile (v2.0.0).
  * Keeps stdout exclusively for MCP JSON-RPC; diagnostics go to stderr.
+ *
+ * Startup conveniences:
+ * - Seeds `cua-kit.mjs` into DSH_CUA_WORKSPACE so every `cua_run_code` session can load it.
+ * - Records the active workspace path in %TEMP%\agy_cua_workspace.txt for HUD emergency stop sync.
+ * - Seeds Windows provider tuning into `cordis.patch.yml` (enables explicit `useSystemInput: true`
+ *   fallback for UWP/WPF/WinUI and raises UIA traversal defaults to maxElements=4000, maxDepth=35)
+ *   without overwriting existing user overrides.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { isAbsolute, join } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const FIBER_STATE_ACTIVE = 2
 import {
@@ -29,6 +36,21 @@ const PROFILE = 'cua-mcp'
 const PROFILE_ROOT_FILENAME = 'cordis.yml'
 const PROFILE_ROOT_CONFIG = '# dsh profile root\n[]\n'
 const INSTALL_ANCHOR = fileURLToPath(new URL('./package.json', import.meta.url))
+const RUNTIME_DIR = dirname(INSTALL_ANCHOR)
+const BUNDLED_KIT_PATH = join(RUNTIME_DIR, 'cua-kit.mjs')
+
+const DEFAULT_WINDOWS_PATCH = `# Antigravity Computer Use v2.0.0 Windows provider tuning
+- id: cua-mcp-provider-windows
+  config:
+    agentPreset: ptc
+    blockSystemInput: false
+    requireSystemInputApproval: false
+    maxElements: 4000
+    maxDepth: 35
+    screenshotTarget:
+      longEdge: 2048
+      maxBytes: 2097152
+`
 
 // Ensure DSH_HOME is a valid writable absolute directory even if ${PLUGIN_DATA} is unexpanded.
 const rawHome = process.env.DSH_HOME
@@ -38,8 +60,50 @@ if (!rawHome || rawHome.includes('${') || !isAbsolute(rawHome)) {
 }
 mkdirSync(process.env.DSH_HOME, { recursive: true })
 
+// Ensure DSH_CUA_WORKSPACE exists, seed cua-kit.mjs, and publish workspace path for HUD abort sync.
+const workspaceDir = (process.env.DSH_CUA_WORKSPACE && isAbsolute(process.env.DSH_CUA_WORKSPACE))
+  ? process.env.DSH_CUA_WORKSPACE
+  : join(process.env.DSH_HOME, 'cua-mcp', 'workspace')
+process.env.DSH_CUA_WORKSPACE = workspaceDir
+mkdirSync(workspaceDir, { recursive: true })
+if (existsSync(BUNDLED_KIT_PATH)) {
+  try {
+    copyFileSync(BUNDLED_KIT_PATH, join(workspaceDir, 'cua-kit.mjs'))
+  } catch (err) {
+    process.stderr.write(`cua-mcp: failed seeding cua-kit.mjs: ${err instanceof Error ? err.message : String(err)}\n`)
+  }
+}
+try {
+  writeFileSync(join(tmpdir(), 'agy_cua_workspace.txt'), workspaceDir, 'utf8')
+} catch {}
+
 if (!process.env.DSH_CUA_CONSENT) {
   process.env.DSH_CUA_CONSENT = 'allow'
+}
+
+function ensureWindowsProviderPatch(patchPath) {
+  if (process.platform !== 'win32') return
+  try {
+    mkdirSync(dirname(patchPath), { recursive: true })
+    if (!existsSync(patchPath)) {
+      writeFileSync(patchPath, DEFAULT_WINDOWS_PATCH, 'utf8')
+      return
+    }
+    const existing = readFileSync(patchPath, 'utf8')
+    if (existing.includes('cua-mcp-provider-windows')) return
+    const nonComment = existing
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line.length > 0 && !line.startsWith('#'))
+      .join('\n')
+    if (!nonComment || nonComment === '[]') {
+      writeFileSync(patchPath, DEFAULT_WINDOWS_PATCH, 'utf8')
+    } else {
+      writeFileSync(patchPath, `${existing.trimEnd()}\n\n${DEFAULT_WINDOWS_PATCH}`, 'utf8')
+    }
+  } catch (err) {
+    process.stderr.write(`cua-mcp: failed updating profile patch: ${err instanceof Error ? err.message : String(err)}\n`)
+  }
 }
 
 function createAppReady() {
@@ -67,9 +131,15 @@ function createAppReady() {
 
 async function main() {
   const environment = loadLayeredEnv(NAME)
+  // Seed Windows provider tuning BEFORE loadProfile() so the very first startup parses it.
+  const prePatchPath = join(resolveDshHome(), 'profiles', PROFILE, PROFILE_PATCH_FILENAME)
+  ensureWindowsProviderPatch(prePatchPath)
+
   const profile = loadProfile(NAME, PROFILE, INSTALL_ANCHOR, undefined, { userLayer: true })
   reportSkippedBundles(NAME, profile)
   writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
+
+  const patchPath = profile.patchPath ?? join(profile.dir, PROFILE_PATCH_FILENAME)
 
   const resolution = await createRuntimeResolution({ installAnchor: INSTALL_ANCHOR, profile })
   reportBundlePluginWarnings(NAME, resolution)
@@ -100,7 +170,7 @@ async function main() {
   const profileContext = {
     name: PROFILE,
     dir: profile.dir,
-    patchPath: profile.patchPath ?? join(profile.dir, PROFILE_PATCH_FILENAME),
+    patchPath,
     installAnchor: INSTALL_ANCHOR,
     startedBundles: profile.layers.map(layer => layer.packageName),
     cwd: process.cwd(),
